@@ -136,13 +136,26 @@ def matches(pk: str):
 def update_status(pk: str, body: StatusIn):
     if body.status not in STATUSES:
         raise HTTPException(400, "bad status")
+
+    if body.status == "fulfilled":
+        update_expression = "SET #s = :s, fulfilledAt = :t"
+        value = {
+            ":s": body.status,
+            ":t": datetime.now(timezone.utc).isoformat()
+        }
+
+    else:
+        update_expression = "SET #s = :s"
+        values = {
+            ":s: body.status"
+        }
     try:
         res = table.update_item(
             Key={"pk": pk},
-            UpdateExpression="SET #s = :s",
+            UpdateExpression=update_expression,
             ExpressionAttributeNames={"#s": "status"},
-            ExpressionAttributeValues={":s": body.status},
-            ConditionExpression="attribute_exists(pk)",
+            ExpressionAttributeValues=values,
+            ConditionExpression= "attribute_exists(pk)",
             ReturnValues="ALL_NEW",
         )
     except ddb.meta.client.exceptions.ConditionalCheckFailedException:

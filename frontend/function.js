@@ -14,7 +14,15 @@ async function load() {
   const t = encodeURIComponent($("#ft").value.trim() || "blanket");
   const k = $("#fk").value ? "&kind=" + $("#fk").value : "";
   try {
-    const items = (await api(`/items?itemType=${t}${k}`)).filter(i => i.status !== "fulfilled");
+    const items = (await api(`/items?itemType=${t}${k}`)).filter(i => 
+        {
+            if (i.status !== "fulfilled") return true;
+            
+            const fulfilledAt = new Date(i.fulfilledAt).getTime();
+            const now = Date.now();
+
+            return now - fulfilledAt < 24*60*60*1000;
+        });
     $("#list").innerHTML = items.length ? items.map(render).join("") : '<div class="meta">Nothing yet.</div>';
   } catch (e) { say("Load failed: " + e.message); }
 }
