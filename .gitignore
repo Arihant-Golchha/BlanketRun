@@ -1,0 +1,19 @@
+# build output
+package/
+zipcheck/
+*.zip
+
+# secrets and local config
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
