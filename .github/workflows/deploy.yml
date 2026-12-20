@@ -27,7 +27,7 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::ACCOUNT_ID:role/github-deploy
+          role-to-assume: arn:aws:iam::597088027988:role/github-deploy
           aws-region: ap-south-1
 
       - name: Deploy to Lambda
