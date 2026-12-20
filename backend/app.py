@@ -135,7 +135,7 @@ def matches(pk: str):
 
 
 @app.patch("/items/{pk}")
-def update_status(pk: str, body: StatusIn):
+def update_status(pk: str, body: StatusIN):
     if body.status not in STATUSES:
         raise HTTPException(400, "bad status")
     if body.expectedStatus not in STATUSES:
