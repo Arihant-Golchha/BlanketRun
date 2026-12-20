@@ -2,7 +2,7 @@
 
 Connects people who need winter essentials (blankets, food, clothes, medicine) with people who can give them, matched by item type and location. Built for **Winter Hacks 2026** (WeMakeDevs x AWS Builder Center).
 
-**Live demo:** `https://gxoddzrlxqcjawfwnwr6gs2evq0upnvl.lambda-url.ap-south-1.on.aws/app` *(replace with your deployment)*
+**Live demo:** `https://gxoddzrlxqcjawfwnwr6gs2evq0upnvl.lambda-url.ap-south-1.on.aws/app` 
 
 ## Problem
 
