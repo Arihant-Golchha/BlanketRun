@@ -146,7 +146,7 @@ def update_status(pk: str, body: StatusIn):
 
     else:
         update_expression = "SET #s = :s"
-        values = {
+        value = {
             ":s: body.status"
         }
     try:
@@ -154,7 +154,7 @@ def update_status(pk: str, body: StatusIn):
             Key={"pk": pk},
             UpdateExpression=update_expression,
             ExpressionAttributeNames={"#s": "status"},
-            ExpressionAttributeValues=values,
+            ExpressionAttributeValues=value,
             ConditionExpression= "attribute_exists(pk)",
             ReturnValues="ALL_NEW",
         )
