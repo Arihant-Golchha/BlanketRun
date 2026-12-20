@@ -2,43 +2,12 @@
 const API = "https://gxoddzrlxqcjawfwnwr6gs2evq0upnvl.lambda-url.ap-south-1.on.aws";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const say = (t) => {
-    const el = $("#msg");
+const say = t => { $("#msg").textContent = t; };
 
-    if (!t) {
-        el.classList.add("hidden");
-        el.textContent = "";
-        return;
-    }
-
-    el.textContent = t;
-    el.classList.remove("hidden");
-};
 async function api(path, opts) {
-    const r = await fetch(API + path, {
-        headers: { "Content-Type": "application/json" },
-        ...opts
-    });
-
-    if (!r.ok) {
-        let message = "Something went wrong. Please try again.";
-
-        try {
-            const data = await r.json();
-
-            if (typeof data.detail === "string") {
-                message = data.detail;
-            } else if (Array.isArray(data.detail)) {
-                message = data.detail.map(e => e.msg).join(", ");
-            }
-        } catch {
-            message = `Request failed (${r.status})`;
-        }
-
-        throw new Error(message);
-    }
-
-    return r.json();
+  const r = await fetch(API + path, { headers: {"Content-Type":"application/json"}, ...opts });
+  if (!r.ok) throw new Error((await r.text()) || r.status);
+  return r.json();
 }
 
 async function load() {
@@ -70,18 +39,16 @@ function render(i) {
       <button class="sec"
     data-s="${esc(i.pk)}"
     data-v="matched"
-    data-current="${esc(i.status)}"
-    ${i.status === "fulfilled" ? "disabled" : ""}>
-    ${i.status === "fulfilled" ? "fullfilled" : "Mark Matched"}>
+    data-current="${esc(i.status)}">
+    Mark matched
 </button>
 
 <button class="sec"
     data-s="${esc(i.pk)}"
     data-v="fulfilled"
-    data-current="${esc(i.status)}"
-    ${i.status === "fulfilled" ? "disabled" : ""}>
-    ${i.status === "fulfilled" ? "Fulfilled" : "Mark fulfilled"}>
-    </button>
+    data-current="${esc(i.status)}">
+    Mark fulfilled
+</button>
 </div>
     <div class="mbox"></div>
   </div>`;
@@ -101,40 +68,26 @@ $("#f").addEventListener("submit", async e => {
 $("#go").addEventListener("click", load);
 
 $("#list").addEventListener("click", async e => {
-    const b = e.target.closest("button");
-    if (!b) return;
+  const b = e.target.closest("button"); if (!b) return;
+  try {
+    if (b.dataset.s) {
+    await api("/items/" + encodeURIComponent(b.dataset.s), {
+        method: "PATCH",
+        body: JSON.stringify({
+            status: b.dataset.v,
+            expectedStatus: b.dataset.current
+        })
+    });
 
-    try {
-        if (b.dataset.s) {
-            await api("/items/" + encodeURIComponent(b.dataset.s), {
-                method: "PATCH",
-                body: JSON.stringify({
-                    status: b.dataset.v,
-                    expectedStatus: b.dataset.current
-                })
-            });
-
-            load();
-
-        } else if (b.dataset.m) {
-            const ms = await api("/matches/" + encodeURIComponent(b.dataset.m));
-            const box = b.closest(".card").querySelector(".mbox");
-
-            box.innerHTML = ms.length
-                ? '<div class="matches"><b>Matches</b>' +
-                  ms.map(m => `<div class="meta">${esc(m.title)} ×${esc(m.quantity)} · ${esc(m.location)} · ${esc(m.contact)}</div>`).join("") +
-                  "</div>"
-                : '<div class="meta">No matches yet.</div>';
-        }
-
-    } catch (err) {
-        if (err.message.includes("already been updated")) {
-            say("This item was updated by someone else. Refreshing the list...");
-            await load();
-        } else {
-            say(err.message);
-        }
+    load();
+} else if (b.dataset.m) {
+      const ms = await api("/matches/" + encodeURIComponent(b.dataset.m));
+      const box = b.closest(".card").querySelector(".mbox");
+      box.innerHTML = ms.length
+        ? '<div class="matches"><b>Matches</b>' + ms.map(m => `<div class="meta">${esc(m.title)} ×${esc(m.quantity)} · ${esc(m.location)} · ${esc(m.contact)}</div>`).join("") + "</div>"
+        : '<div class="meta">No matches yet.</div>';
     }
+  } catch (err) { say("Action failed: " + err.message); }
 });
 
 load();
