@@ -71,9 +71,16 @@ $("#list").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
   try {
     if (b.dataset.s) {
-      await api("/items/" + encodeURIComponent(b.dataset.s), { method:"PATCH", body: JSON.stringify({status: b.dataset.v}) });
-      load();
-    } else if (b.dataset.m) {
+    await api("/items/" + encodeURIComponent(b.dataset.s), {
+        method: "PATCH",
+        body: JSON.stringify({
+            status: b.dataset.v,
+            expectedStatus: b.dataset.current
+        })
+    });
+
+    load();
+} else if (b.dataset.m) {
       const ms = await api("/matches/" + encodeURIComponent(b.dataset.m));
       const box = b.closest(".card").querySelector(".mbox");
       box.innerHTML = ms.length

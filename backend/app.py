@@ -23,9 +23,7 @@ TOPIC_ARN = os.getenv("TOPIC_ARN")
 
 
 
-class StatusIN(BaseModel):
-    status: str
-    expectedStatus: str
+
 def notify(item):
     if not TOPIC_ARN or item["kind"] != "request":
         return
@@ -63,9 +61,9 @@ class ItemIn(BaseModel):
     contact: str
 
 
-class StatusIn(BaseModel):
+class StatusIN(BaseModel):
     status: str
-
+    expectedStatus: str
 
 @app.get("/")
 def health():
@@ -154,7 +152,7 @@ def update_status(pk: str, body: StatusIn):
     else:
         update_expression = "SET #s = :s"
         value = {
-            ":s: body.status,"
+            ":s": body.status,
             ":expected": body.expectedStatus
         }
     try:
