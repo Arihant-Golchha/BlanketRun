@@ -1,0 +1,37 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build package
+        run: |
+          pip install -r backend/requirements.txt -t package \
+            --platform manylinux2014_x86_64 --only-binary=:all: \
+            --python-version 3.12 --implementation cp
+          cp backend/app.py frontend/index.html package/
+          cd package && zip -r ../function.zip . -x "*.pyc" "__pycache__/*"
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::ACCOUNT_ID:role/github-deploy
+          aws-region: ap-south-1
+
+      - name: Deploy to Lambda
+        run: |
+          aws lambda update-function-code \
+            --function-name blanket-run-api \
+            --zip-file fileb://function.zip
