@@ -1,0 +1,23 @@
+flowchart LR
+  Browser["Browser<br/>Single-page UI"] -->|"HTTPS"| URL["Lambda Function URL<br/>Public entry point"]
+  URL --> Lambda["AWS Lambda<br/>FastAPI + Mangum"]
+  Lambda -->|"Put / Get / Update / Query"| DDB[("DynamoDB<br/>BlanketRun table<br/>GSI: type-created-index")]
+  Lambda -->|"Publish new requests"| SNS["Amazon SNS<br/>blanket-run-alerts"]
+  SNS -->|"Email"| Donor["Subscribed donors"]
+  Lambda -->|"Serve UI + JSON"| Browser
+
+  subgraph Client
+    Browser
+  end
+  subgraph AWS["AWS ap-south-1"]
+    URL
+    Lambda
+    DDB
+    SNS
+  end
+  subgraph Delivery["Notification"]
+    Donor
+  end
+
+  GitHub["GitHub Actions<br/>push to main"] -->|"OIDC, no stored keys"| Role["IAM deploy role"]
+  Role -->|"lambda:UpdateFunctionCode"| Lambda

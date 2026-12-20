@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F8F7F1"/>
+      <stop offset="1" stop-color="#EEF3EE"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#1D2925" flood-opacity=".10"/>
+    </filter>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#245B45"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#C77A43"/>
+    </marker>
+    <style>
+      .title { font: 700 38px Inter, Arial, sans-serif; fill:#1D2925; }
+      .subtitle { font: 500 18px Inter, Arial, sans-serif; fill:#65736C; }
+      .section { font: 800 15px Inter, Arial, sans-serif; letter-spacing:1.6px; fill:#245B45; }
+      .cardTitle { font: 700 22px Inter, Arial, sans-serif; fill:#1D2925; }
+      .cardText { font: 500 16px Inter, Arial, sans-serif; fill:#65736C; }
+      .small { font: 600 14px Inter, Arial, sans-serif; fill:#65736C; }
+      .mono { font: 600 14px monospace; fill:#46534C; }
+      .chipText { font: 700 13px Inter, Arial, sans-serif; fill:#245B45; }
+      .awsText { font: 800 13px Inter, Arial, sans-serif; fill:#8A4D27; letter-spacing:.8px; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="960" fill="url(#background)"/>
+  <circle cx="1460" cy="85" r="230" fill="#E8965C" opacity=".07"/>
+  <circle cx="100" cy="870" r="260" fill="#245B45" opacity=".05"/>
+
+  <text x="80" y="70" class="title">Blanket Run — System Architecture</text>
+  <text x="80" y="103" class="subtitle">Winter donation requests and offers, matched by item type and location</text>
+
+  <!-- Runtime section -->
+  <text x="80" y="160" class="section">RUNTIME REQUEST FLOW</text>
+  <line x1="80" y1="174" x2="1520" y2="174" stroke="#DDE2D8" stroke-width="2"/>
+
+  <!-- Browser -->
+  <g filter="url(#shadow)">
+    <rect x="80" y="220" rx="24" ry="24" width="250" height="230" fill="#FFFefa" stroke="#DDE3D8" stroke-width="2"/>
+  </g>
+  <rect x="108" y="248" rx="10" ry="10" width="194" height="30" fill="#E8F1E9"/>
+  <text x="205" y="269" text-anchor="middle" class="chipText">COMMUNITY BOARD</text>
+  <text x="205" y="326" text-anchor="middle" class="cardTitle">Browser</text>
+  <text x="205" y="358" text-anchor="middle" class="cardText">Single-page UI</text>
+  <text x="205" y="386" text-anchor="middle" class="small">Create · Browse · Filter</text>
+  <text x="205" y="414" text-anchor="middle" class="small">Match · Update status</text>
+
+  <!-- Function URL -->
+  <g filter="url(#shadow)">
+    <rect x="390" y="220" rx="24" ry="24" width="250" height="230" fill="#FFFefa" stroke="#DDE3D8" stroke-width="2"/>
+  </g>
+  <rect x="418" y="248" rx="10" ry="10" width="194" height="30" fill="#FBEFE4"/>
+  <text x="515" y="269" text-anchor="middle" class="awsText">AWS ENTRY POINT</text>
+  <text x="515" y="326" text-anchor="middle" class="cardTitle">Lambda Function URL</text>
+  <text x="515" y="358" text-anchor="middle" class="cardText">Public HTTPS endpoint</text>
+  <text x="515" y="386" text-anchor="middle" class="small">Same origin for UI and API</text>
+  <text x="515" y="414" text-anchor="middle" class="small">No authentication (demo)</text>
+
+  <!-- Lambda -->
+  <g filter="url(#shadow)">
+    <rect x="700" y="220" rx="24" ry="24" width="290" height="230" fill="#FFFefa" stroke="#DDE3D8" stroke-width="2"/>
+  </g>
+  <rect x="728" y="248" rx="10" ry="10" width="234" height="30" fill="#FBEFE4"/>
+  <text x="845" y="269" text-anchor="middle" class="awsText">AWS LAMBDA · PYTHON 3.12</text>
+  <text x="845" y="326" text-anchor="middle" class="cardTitle">FastAPI + Mangum</text>
+  <text x="845" y="358" text-anchor="middle" class="mono">GET /app  ·  GET /items</text>
+  <text x="845" y="386" text-anchor="middle" class="mono">POST /items  ·  PATCH /items/&#123;pk&#125;</text>
+  <text x="845" y="414" text-anchor="middle" class="mono">GET /matches/&#123;pk&#125;</text>
+
+  <!-- DynamoDB -->
+  <g filter="url(#shadow)">
+    <rect x="1060" y="220" rx="24" ry="24" width="250" height="230" fill="#FFFefa" stroke="#DDE3D8" stroke-width="2"/>
+  </g>
+  <rect x="1088" y="248" rx="10" ry="10" width="194" height="30" fill="#FBEFE4"/>
+  <text x="1185" y="269" text-anchor="middle" class="awsText">AMAZON DYNAMODB</text>
+  <text x="1185" y="326" text-anchor="middle" class="cardTitle">BlanketRun table</text>
+  <text x="1185" y="354" text-anchor="middle" class="small">On-demand billing</text>
+  <text x="1185" y="382" text-anchor="middle" class="mono">PK: ITEM#&lt;uuid&gt;</text>
+  <text x="1185" y="410" text-anchor="middle" class="mono">GSI: type-created-index</text>
+
+  <!-- SNS -->
+  <g filter="url(#shadow)">
+    <rect x="1370" y="220" rx="24" ry="24" width="150" height="230" fill="#FFFefa" stroke="#DDE3D8" stroke-width="2"/>
+  </g>
+  <rect x="1392" y="248" rx="10" ry="10" width="106" height="30" fill="#FBEFE4"/>
+  <text x="1445" y="269" text-anchor="middle" class="awsText">AMAZON SNS</text>
+  <text x="1445" y="326" text-anchor="middle" class="cardTitle">Alerts</text>
+  <text x="1445" y="358" text-anchor="middle" class="cardText">New requests</text>
+  <text x="1445" y="386" text-anchor="middle" class="small">Publish</text>
+  <text x="1445" y="414" text-anchor="middle" class="small">Email subscribers</text>
+
+  <!-- Runtime arrows -->
+  <path d="M330 335 L390 335" stroke="#245B45" stroke-width="4" fill="none" marker-end="url(#arrowGreen)"/>
+  <text x="360" y="318" text-anchor="middle" class="small">HTTPS</text>
+  <path d="M640 335 L700 335" stroke="#245B45" stroke-width="4" fill="none" marker-end="url(#arrowGreen)"/>
+  <text x="670" y="318" text-anchor="middle" class="small">route</text>
+  <path d="M990 335 L1060 335" stroke="#245B45" stroke-width="4" fill="none" marker-end="url(#arrowGreen)"/>
+  <text x="1025" y="318" text-anchor="middle" class="small">read/write</text>
+  <path d="M990 408 C1120 500 1290 500 1370 408" stroke="#C77A43" stroke-width="4" fill="none" marker-end="url(#arrowOrange)"/>
+  <text x="1175" y="472" text-anchor="middle" class="small">publish only for new requests</text>
+
+  <!-- Dynamo row -->
+  <g filter="url(#shadow)">
+    <rect x="1060" y="470" rx="18" ry="18" width="460" height="136" fill="#FDFDF8" stroke="#DDE3D8" stroke-width="2"/>
+  </g>
+  <text x="1090" y="510" class="section">ITEM LIFECYCLE</text>
+  <rect x="1090" y="534" rx="18" ry="18" width="104" height="44" fill="#FBEFE4"/>
+  <text x="1142" y="562" text-anchor="middle" class="chipText">OPEN</text>
+  <path d="M1194 556 L1254 556" stroke="#245B45" stroke-width="3" marker-end="url(#arrowGreen)"/>
+  <rect x="1254" y="534" rx="18" ry="18" width="104" height="44" fill="#EDF0DF"/>
+  <text x="1306" y="562" text-anchor="middle" class="chipText">MATCHED</text>
+  <path d="M1358 556 L1418 556" stroke="#245B45" stroke-width="3" marker-end="url(#arrowGreen)"/>
+  <rect x="1418" y="534" rx="18" ry="18" width="104" height="44" fill="#EFF0EC"/>
+  <text x="1470" y="562" text-anchor="middle" class="chipText">FULFILLED</text>
+  <text x="1290" y="596" text-anchor="middle" class="small">Atomic conditional writes prevent double claims</text>
+
+  <!-- Matching logic panel -->
+  <g filter="url(#shadow)">
+    <rect x="80" y="650" rx="24" ry="24" width="620" height="210" fill="#FFFefa" stroke="#DDE3D8" stroke-width="2"/>
+  </g>
+  <text x="110" y="692" class="section">MATCHING LOGIC</text>
+  <text x="110" y="728" class="cardTitle">Find opposite-kind listings</text>
+  <text x="110" y="762" class="cardText">Request → offers · Offer → requests</text>
+  <text x="110" y="796" class="cardText">Filter: same item type and open status</text>
+  <text x="110" y="830" class="cardText">Prioritize: same city or area first</text>
+  <rect x="430" y="704" rx="14" ry="14" width="238" height="126" fill="#F7F8F2" stroke="#E6E8DD"/>
+  <text x="549" y="738" text-anchor="middle" class="chipText">QUERY + SORT</text>
+  <text x="549" y="770" text-anchor="middle" class="mono">itemType = &lt;type&gt;</text>
+  <text x="549" y="798" text-anchor="middle" class="mono">status = open</text>
+  <text x="549" y="816" text-anchor="middle" class="small">location ranking is in-memory</text>
+
+  <!-- CI/CD panel -->
+  <g filter="url(#shadow)">
+    <rect x="740" y="650" rx="24" ry="24" width="780" height="210" fill="#FFFefa" stroke="#DDE3D8" stroke-width="2"/>
+  </g>
+  <text x="770" y="692" class="section">CI/CD DEPLOYMENT FLOW</text>
+  <rect x="770" y="716" rx="16" ry="16" width="170" height="100" fill="#F7F8F2" stroke="#E6E8DD"/>
+  <text x="855" y="752" text-anchor="middle" class="cardTitle">GitHub</text>
+  <text x="855" y="782" text-anchor="middle" class="small">Push to main</text>
+  <text x="855" y="806" text-anchor="middle" class="small">Actions workflow</text>
+  <path d="M940 766 L1000 766" stroke="#245B45" stroke-width="4" marker-end="url(#arrowGreen)"/>
+  <rect x="1000" y="716" rx="16" ry="16" width="170" height="100" fill="#FBEFE4" stroke="#E6E8DD"/>
+  <text x="1085" y="752" text-anchor="middle" class="cardTitle">OIDC role</text>
+  <text x="1085" y="782" text-anchor="middle" class="small">No stored AWS keys</text>
+  <text x="1085" y="806" text-anchor="middle" class="small">Least-privilege trust</text>
+  <path d="M1170 766 L1230 766" stroke="#245B45" stroke-width="4" marker-end="url(#arrowGreen)"/>
+  <rect x="1230" y="716" rx="16" ry="16" width="260" height="100" fill="#F7F8F2" stroke="#E6E8DD"/>
+  <text x="1360" y="752" text-anchor="middle" class="cardTitle">Build + Lambda update</text>
+  <text x="1360" y="782" text-anchor="middle" class="small">Python 3.12 package</text>
+  <text x="1360" y="806" text-anchor="middle" class="small">app.py + index.html → function.zip</text>
+
+  <!-- Footer -->
+  <text x="80" y="920" class="small">Execution role permissions: DynamoDB PutItem · GetItem · UpdateItem · Query  |  SNS Publish</text>
+  <text x="1520" y="920" text-anchor="end" class="small">Blanket Run · Winter Hacks 2026</text>
+</svg>
