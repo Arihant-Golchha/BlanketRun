@@ -4,7 +4,51 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blanket Run</title>
-<link rel="stylesheet" href="style.css">
+<style>
+  
+  :root { --bg:#0f172a; --card:#1e293b; --fg:#e2e8f0; --mut:#94a3b8; --acc:#f59e0b; --ok:#22c55e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:900px; margin:0 auto; padding:20px; }
+  h1 { margin:0 0 4px; } .sub { color:var(--mut); margin-bottom:20px; }
+  .card { background:var(--card); border-radius:12px; padding:16px; margin-bottom:12px; }
+  form { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  form .full { grid-column:1/-1; }
+  input,select,textarea,button { font:inherit; padding:10px; border-radius:8px; border:1px solid #334155; background:#0b1220; color:var(--fg); width:100%; }
+  button { background:var(--acc); color:#000; border:0; cursor:pointer; font-weight:600; }
+  button.sec { background:#334155; color:var(--fg); width:auto; padding:6px 10px; font-size:.85rem; }
+  .row { display:flex; gap:10px; margin-bottom:14px; } .row > * { flex:1; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:.75rem; font-weight:700; }
+  .request { background:#7f1d1d; } .offer { background:#14532d; }
+  .meta { color:var(--mut); font-size:.9rem; margin:4px 0; }
+  .st-fulfilled { opacity:.5; } .actions { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .matches { margin-top:10px; padding:10px; border-left:3px solid var(--acc); background:#0b1220; border-radius:6px; }
+
+  @media(max-width:600px){ form{grid-template-columns:1fr;} }
+
+
+  #msg {
+    display: none;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    border: 1px solid #f5c2c7;
+    border-radius: 6px;
+    background-color: #f8d7da;
+    color: #842029;
+    font-size: 14px;
+}
+
+#msg.show {
+    display: block;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: #ccc;
+    color: #666;
+}
+</style>
 </head>
 <body>
 <main>
@@ -54,6 +98,147 @@
   <div id="list"></div>
 </main>
 
-<script src="function.js"></script>
+<script>
+  
+const API = "https://gxoddzrlxqcjawfwnwr6gs2evq0upnvl.lambda-url.ap-south-1.on.aws";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const say = (t) => {
+    const el = $("#msg");
+
+    if (!t) {
+        el.classList.add("hidden");
+        el.textContent = "";
+        return;
+    }
+
+    el.textContent = t;
+    el.classList.remove("hidden");
+};
+async function api(path, opts) {
+    const r = await fetch(API + path, {
+        headers: { "Content-Type": "application/json" },
+        ...opts
+    });
+
+    if (!r.ok) {
+        let message = "Something went wrong. Please try again.";
+
+        try {
+            const data = await r.json();
+
+            if (typeof data.detail === "string") {
+                message = data.detail;
+            } else if (Array.isArray(data.detail)) {
+                message = data.detail.map(e => e.msg).join(", ");
+            }
+        } catch {
+            message = `Request failed (${r.status})`;
+        }
+
+        throw new Error(message);
+    }
+
+    return r.json();
+}
+
+async function load() {
+  const t = encodeURIComponent($("#ft").value.trim() || "blanket");
+  const k = $("#fk").value ? "&kind=" + $("#fk").value : "";
+  try {
+    const items = (await api(`/items?itemType=${t}${k}`)).filter(i => 
+        {
+            if (i.status !== "fulfilled") return true;
+            
+            const fulfilledAt = new Date(i.fulfilledAt).getTime();
+            const now = Date.now();
+
+            return now - fulfilledAt < 24*60*60*1000;
+        });
+    $("#list").innerHTML = items.length ? items.map(render).join("") : '<div class="meta">Nothing yet.</div>';
+  } catch (e) { say("Load failed: " + e.message); }
+}
+
+function render(i) {
+  return `<div class="card st-${esc(i.status)}" id="c-${esc(i.pk)}">
+    <span class="badge ${esc(i.kind)}">${i.kind === "request" ? "NEEDS" : "OFFERS"}</span>
+    <b> ${esc(i.title)}</b> &times;${esc(i.quantity)}
+    <div class="meta">${esc(i.itemType)} · ${esc(i.location)} · ${esc(i.status)} · ${esc(new Date(i.createdAt).toLocaleString())}</div>
+    <div>${esc(i.description)}</div>
+    <div class="meta">Contact: ${esc(i.contact)}</div>
+    <div class="actions">
+      <button class="sec" data-m="${esc(i.pk)}">Find matches</button>
+      <button class="sec"
+    data-s="${esc(i.pk)}"
+    data-v="matched"
+    data-current="${esc(i.status)}"
+    ${i.status === "fulfilled" ? "disabled" : ""}>
+    ${i.status === "fulfilled" ? "fullfilled" : "Mark Matched"}>
+</button>
+
+<button class="sec"
+    data-s="${esc(i.pk)}"
+    data-v="fulfilled"
+    data-current="${esc(i.status)}"
+    ${i.status === "fulfilled" ? "disabled" : ""}>
+    ${i.status === "fulfilled" ? "Fulfilled" : "Mark fulfilled"}>
+    </button>
+</div>
+    <div class="mbox"></div>
+  </div>`;
+}
+
+$("#f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target));
+  d.quantity = parseInt(d.quantity, 10);
+  try {
+    await api("/items", { method: "POST", body: JSON.stringify(d) });
+    say("Posted."); e.target.reset(); e.target.itemType.value = d.itemType;
+    $("#ft").value = d.itemType; load();
+  } catch (err) { say("Post failed: " + err.message); }
+});
+
+$("#go").addEventListener("click", load);
+
+$("#list").addEventListener("click", async e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+
+    try {
+        if (b.dataset.s) {
+            await api("/items/" + encodeURIComponent(b.dataset.s), {
+                method: "PATCH",
+                body: JSON.stringify({
+                    status: b.dataset.v,
+                    expectedStatus: b.dataset.current
+                })
+            });
+
+            load();
+
+        } else if (b.dataset.m) {
+            const ms = await api("/matches/" + encodeURIComponent(b.dataset.m));
+            const box = b.closest(".card").querySelector(".mbox");
+
+            box.innerHTML = ms.length
+                ? '<div class="matches"><b>Matches</b>' +
+                  ms.map(m => `<div class="meta">${esc(m.title)} ×${esc(m.quantity)} · ${esc(m.location)} · ${esc(m.contact)}</div>`).join("") +
+                  "</div>"
+                : '<div class="meta">No matches yet.</div>';
+        }
+
+    } catch (err) {
+        if (err.message.includes("already been updated")) {
+            say("This item was updated by someone else. Refreshing the list...");
+            await load();
+        } else {
+            say(err.message);
+        }
+    }
+});
+
+load();
+</script>
 </body>
 </html>
