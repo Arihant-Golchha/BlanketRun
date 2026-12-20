@@ -36,9 +36,20 @@ function render(i) {
     <div class="meta">Contact: ${esc(i.contact)}</div>
     <div class="actions">
       <button class="sec" data-m="${esc(i.pk)}">Find matches</button>
-      <button class="sec" data-s="${esc(i.pk)}" data-v="matched">Mark matched</button>
-      <button class="sec" data-s="${esc(i.pk)}" data-v="fulfilled">Mark fulfilled</button>
-    </div>
+      <button class="sec"
+    data-s="${esc(i.pk)}"
+    data-v="matched"
+    data-current="${esc(i.status)}">
+    Mark matched
+</button>
+
+<button class="sec"
+    data-s="${esc(i.pk)}"
+    data-v="fulfilled"
+    data-current="${esc(i.status)}">
+    Mark fulfilled
+</button>
+</div>
     <div class="mbox"></div>
   </div>`;
 }

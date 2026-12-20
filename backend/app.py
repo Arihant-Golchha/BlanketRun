@@ -22,6 +22,10 @@ sns = boto3.client("sns", region_name=REGION)
 TOPIC_ARN = os.getenv("TOPIC_ARN")
 
 
+
+class StatusIN(BaseModel):
+    status: str
+    expectedStatus: str
 def notify(item):
     if not TOPIC_ARN or item["kind"] != "request":
         return
@@ -136,18 +140,22 @@ def matches(pk: str):
 def update_status(pk: str, body: StatusIn):
     if body.status not in STATUSES:
         raise HTTPException(400, "bad status")
+    if body.expectedStatus not in STATUSES:
+        raise HTTPException(400, "bad Expected Status")
 
     if body.status == "fulfilled":
         update_expression = "SET #s = :s, fulfilledAt = :t"
         value = {
             ":s": body.status,
-            ":t": datetime.now(timezone.utc).isoformat()
+            ":t": datetime.now(timezone.utc).isoformat(),
+            ":expected": body.expectedStatus
         }
 
     else:
         update_expression = "SET #s = :s"
         value = {
-            ":s: body.status"
+            ":s: body.status,"
+            ":expected": body.expectedStatus
         }
     try:
         res = table.update_item(
@@ -155,11 +163,12 @@ def update_status(pk: str, body: StatusIn):
             UpdateExpression=update_expression,
             ExpressionAttributeNames={"#s": "status"},
             ExpressionAttributeValues=value,
-            ConditionExpression= "attribute_exists(pk)",
+            ConditionExpression= "#s = :expected",
             ReturnValues="ALL_NEW",
         )
     except ddb.meta.client.exceptions.ConditionalCheckFailedException:
-        raise HTTPException(404, "not found")
+        raise HTTPException(409, "This item has already updated by someone else.")
+    
     return res["Attributes"]
 
 
