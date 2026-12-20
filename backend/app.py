@@ -7,7 +7,7 @@ from boto3.dynamodb.conditions import Key
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 from mangum import Mangum
 
 LOCAL = os.getenv("DDB_ENDPOINT")  # set only for local DynamoDB
@@ -20,8 +20,6 @@ ddb = boto3.resource("dynamodb", region_name=REGION, endpoint_url=LOCAL)
 table = ddb.Table(os.getenv("TABLE_NAME", "BlanketRun"))
 sns = boto3.client("sns", region_name=REGION)
 TOPIC_ARN = os.getenv("TOPIC_ARN")
-
-
 
 
 def notify(item):
@@ -52,13 +50,26 @@ STATUSES = {"open", "matched", "fulfilled"}
 
 
 class ItemIn(BaseModel):
-    itemType: str = "blanket"   # blanket, food, clothes, medicine, ...
+    itemType: str = Field(default="blanket", min_length=1, max_length=40)
     kind: str                   # request | offer
-    title: str
-    description: str = ""
-    quantity: int = 1
-    location: str
-    contact: str
+    title: str = Field(min_length=1, max_length=160)
+    description: str = Field(default="", max_length=2000)
+    quantity: int = Field(default=1, ge=1)
+    location: str = Field(min_length=1, max_length=120)
+    contact: str = Field(min_length=1, max_length=250)
+
+    @field_validator("itemType", "kind", "title", "location", "contact")
+    @classmethod
+    def strip_required_text(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("must not be empty")
+        return value
+
+    @field_validator("description")
+    @classmethod
+    def strip_description(cls, value: str) -> str:
+        return value.strip()
 
 
 class StatusIN(BaseModel):
@@ -81,8 +92,6 @@ def ui():
 def create_item(body: ItemIn):
     if body.kind not in KINDS:
         raise HTTPException(400, "kind must be request or offer")
-    if body.quantity < 1:
-        raise HTTPException(400, "quantity must be >= 1")
     item = {
         "pk": f"ITEM#{uuid.uuid4()}",
         **body.model_dump(),
@@ -140,6 +149,8 @@ def update_status(pk: str, body: StatusIN):
         raise HTTPException(400, "bad status")
     if body.expectedStatus not in STATUSES:
         raise HTTPException(400, "bad Expected Status")
+    if {"open": "matched", "matched": "fulfilled"}.get(body.expectedStatus) != body.status:
+        raise HTTPException(400, "Invalid status transition")
 
     if body.status == "fulfilled":
         update_expression = "SET #s = :s, fulfilledAt = :t"
@@ -165,7 +176,7 @@ def update_status(pk: str, body: StatusIN):
             ReturnValues="ALL_NEW",
         )
     except ddb.meta.client.exceptions.ConditionalCheckFailedException:
-        raise HTTPException(409, "This item has already updated by someone else.")
+        raise HTTPException(409, "This item has already been updated by someone else.")
     
     return res["Attributes"]
 

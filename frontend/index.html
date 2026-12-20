@@ -1,241 +1,472 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blanket Run</title>
-<style>
-  
-  :root { --bg:#0f172a; --card:#1e293b; --fg:#e2e8f0; --mut:#94a3b8; --acc:#f59e0b; --ok:#22c55e; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--fg); }
-  main { max-width:900px; margin:0 auto; padding:20px; }
-  h1 { margin:0 0 4px; } .sub { color:var(--mut); margin-bottom:20px; }
-  .card { background:var(--card); border-radius:12px; padding:16px; margin-bottom:12px; }
-  form { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  form .full { grid-column:1/-1; }
-  input,select,textarea,button { font:inherit; padding:10px; border-radius:8px; border:1px solid #334155; background:#0b1220; color:var(--fg); width:100%; }
-  button { background:var(--acc); color:#000; border:0; cursor:pointer; font-weight:600; }
-  button.sec { background:#334155; color:var(--fg); width:auto; padding:6px 10px; font-size:.85rem; }
-  .row { display:flex; gap:10px; margin-bottom:14px; } .row > * { flex:1; }
-  .badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:.75rem; font-weight:700; }
-  .request { background:#7f1d1d; } .offer { background:#14532d; }
-  .meta { color:var(--mut); font-size:.9rem; margin:4px 0; }
-  .st-fulfilled { opacity:.5; } .actions { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
-  .matches { margin-top:10px; padding:10px; border-left:3px solid var(--acc); background:#0b1220; border-radius:6px; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ee">
+  <title>Blanket Run — Pass warmth on</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2925;
+      --muted: #65736c;
+      --paper: #f6f4ee;
+      --card: #fffefa;
+      --line: #e6e5dc;
+      --green: #245b45;
+      --green-dark: #194733;
+      --green-pale: #e8f1e9;
+      --orange: #e8965c;
+      --orange-pale: #fbefe4;
+      --red: #a4473d;
+      --shadow: 0 18px 50px rgba(34, 48, 40, .07);
+    }
 
-  @media(max-width:600px){ form{grid-template-columns:1fr;} }
+    * { box-sizing: border-box; }
 
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 92% 3%, rgba(232, 150, 92, .12), transparent 25rem),
+        var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
 
-  #msg {
-    display: none;
-    padding: 12px 16px;
-    margin-bottom: 16px;
-    border: 1px solid #f5c2c7;
-    border-radius: 6px;
-    background-color: #f8d7da;
-    color: #842029;
-    font-size: 14px;
-}
+    button, input, select, textarea { font: inherit; }
+    button, select { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(36, 91, 69, .25);
+      outline-offset: 2px;
+    }
 
-#msg.show {
-    display: block;
-}
+    .shell { max-width: 1180px; margin: 0 auto; padding: 38px 28px 64px; }
+    .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; padding: 22px 4px 34px; }
+    .eyebrow { display: flex; align-items: center; gap: 9px; color: var(--green); font-size: .73rem; font-weight: 800; letter-spacing: .14em; }
+    .eyebrow-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 4px var(--orange-pale); }
+    h1 { max-width: 680px; margin: 17px 0 10px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.7rem, 6vw, 4.7rem); font-weight: 500; letter-spacing: -.055em; line-height: 1.02; }
+    .hero-copy { max-width: 580px; margin: 0; color: var(--muted); font-size: 1.05rem; }
+    .live-pill { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 9px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 254, 250, .75); color: var(--muted); font-size: .82rem; font-weight: 650; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #4e9a69; box-shadow: 0 0 0 4px #e4f0e5; }
 
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    background-color: #ccc;
-    color: #666;
-}
-</style>
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+    .stat { display: flex; align-items: center; gap: 14px; min-height: 78px; padding: 15px 19px; border: 1px solid var(--line); border-radius: 15px; background: rgba(255, 254, 250, .7); }
+    .stat-value { color: var(--green); font-family: Georgia, "Times New Roman", serif; font-size: 1.8rem; line-height: 1; }
+    .stat-label { color: var(--muted); font-size: .85rem; }
+
+    .workspace { display: grid; grid-template-columns: minmax(290px, .82fr) minmax(0, 1.5fr); align-items: start; gap: 20px; }
+    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+    .panel-head { padding: 22px 24px 18px; border-bottom: 1px solid var(--line); }
+    .panel-kicker { margin: 0 0 4px; color: var(--green); font-size: .7rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.65rem; font-weight: 500; letter-spacing: -.025em; }
+    .panel-description { margin: 6px 0 0; color: var(--muted); font-size: .88rem; }
+    .form-body { display: grid; gap: 15px; padding: 21px 24px 24px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 6px; min-width: 0; }
+    .field label { color: #48564f; font-size: .79rem; font-weight: 700; }
+    .field input, .field select, .field textarea, .filters select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #dcded5;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    .field input::placeholder, .field textarea::placeholder { color: #9aa39d; }
+    .field input:focus, .field select:focus, .field textarea:focus, .filters select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(36, 91, 69, .09); outline: 0; }
+    .field textarea { min-height: 88px; resize: vertical; }
+    .submit-button, .search-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 11px 17px; border: 0; border-radius: 9px; background: var(--green); color: white; font-weight: 750; transition: background .16s ease, transform .16s ease; }
+    .submit-button:hover, .search-button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .submit-button:disabled, .search-button:disabled, .action-button:disabled { cursor: wait; opacity: .58; transform: none; }
+    .form-note { margin: -4px 0 0; color: var(--muted); font-size: .76rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    .board-panel { min-height: 430px; }
+    .board-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; padding: 22px 24px 17px; }
+    .board-head .panel-description { margin-top: 5px; }
+    .filters { display: flex; gap: 8px; padding: 0 24px 18px; }
+    .filters select { min-width: 0; min-height: 40px; padding: 8px 10px; font-size: .83rem; }
+    .filters .item-filter { flex: 1.15; }
+    .filters .kind-filter { flex: .85; }
+    .search-button { min-height: 40px; padding: 8px 14px; font-size: .84rem; }
+    .notice { margin: 0 24px 16px; padding: 11px 13px; border: 1px solid #c9ddcd; border-radius: 9px; background: #edf5ed; color: #245b45; font-size: .86rem; }
+    .notice.error { border-color: #efc9c2; background: #fff1ed; color: #913b32; }
+    .notice[hidden] { display: none; }
+    .list { display: grid; gap: 11px; padding: 0 18px 20px; }
+    .listing { padding: 17px 18px; border: 1px solid var(--line); border-radius: 13px; background: #fff; transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
+    .listing:hover { transform: translateY(-1px); border-color: #cbd8cc; box-shadow: 0 8px 20px rgba(34, 48, 40, .05); }
+    .listing.fulfilled { background: #fafaf7; }
+    .listing.fulfilled h3, .listing.fulfilled .listing-description { color: #707a73; }
+    .listing-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .listing h3 { margin: 8px 0 3px; font-size: 1.03rem; font-weight: 750; letter-spacing: -.01em; overflow-wrap: anywhere; }
+    .kind-badge, .status-badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 9px; font-size: .66rem; font-weight: 800; letter-spacing: .075em; text-transform: uppercase; }
+    .kind-badge.request { background: var(--orange-pale); color: #92512d; }
+    .kind-badge.offer { background: var(--green-pale); color: var(--green); }
+    .status-badge { flex: 0 0 auto; background: #f0f1eb; color: #69756e; letter-spacing: .03em; text-transform: capitalize; }
+    .status-badge.matched { background: #edf0df; color: #6a702d; }
+    .status-badge.fulfilled { background: #eff0ec; color: #747b75; }
+    .listing-meta { display: flex; flex-wrap: wrap; gap: 5px 13px; margin-top: 11px; color: var(--muted); font-size: .78rem; }
+    .listing-description { margin: 11px 0 0; color: #46534c; font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .contact { margin: 10px 0 0; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+    .contact strong { color: #46534c; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .action-button { min-height: 35px; padding: 7px 11px; border: 1px solid #dfe3da; border-radius: 8px; background: #fff; color: var(--green); font-size: .78rem; font-weight: 750; }
+    .action-button:hover { border-color: #a9c2ae; background: #f4f8f3; }
+    .action-button.primary { border-color: var(--green); background: var(--green); color: #fff; }
+    .action-button.primary:hover { background: var(--green-dark); }
+    .matches { margin-top: 13px; padding: 12px; border-radius: 9px; background: #f3f6f0; }
+    .matches-title { margin: 0 0 8px; color: var(--green); font-size: .77rem; font-weight: 800; }
+    .match-entry { padding: 8px 0; border-top: 1px solid #e1e8dd; }
+    .match-entry:first-of-type { border-top: 0; }
+    .match-entry strong { display: block; font-size: .83rem; }
+    .match-entry span { display: block; margin-top: 2px; color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
+    .empty-state { padding: 40px 18px 46px; text-align: center; }
+    .empty-icon { display: grid; width: 44px; height: 44px; place-items: center; margin: 0 auto 12px; border-radius: 50%; background: var(--green-pale); color: var(--green); font-family: Georgia, "Times New Roman", serif; font-size: 1.4rem; }
+    .empty-state h3 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.15rem; font-weight: 500; }
+    .empty-state p { margin: 6px 0 0; color: var(--muted); font-size: .84rem; }
+    .footer-note { padding: 17px 4px 0; color: var(--muted); font-size: .76rem; text-align: center; }
+
+    @media (max-width: 850px) {
+      .shell { padding: 25px 20px 46px; }
+      .workspace { grid-template-columns: minmax(265px, .9fr) minmax(0, 1.2fr); gap: 14px; }
+      .panel-head, .board-head { padding-right: 19px; padding-left: 19px; }
+      .form-body { padding-right: 19px; padding-left: 19px; }
+      .filters { padding-right: 19px; padding-left: 19px; }
+      .notice { margin-right: 19px; margin-left: 19px; }
+      .list { padding-right: 13px; padding-left: 13px; }
+    }
+    @media (max-width: 680px) {
+      .shell { padding: 20px 15px 36px; }
+      .hero { align-items: flex-start; flex-direction: column; gap: 18px; padding: 18px 2px 25px; }
+      h1 { margin-top: 13px; font-size: clamp(2.65rem, 12vw, 4rem); }
+      .hero-copy { font-size: .96rem; }
+      .stats { gap: 7px; margin-bottom: 15px; }
+      .stat { min-height: 69px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; padding: 10px 12px; }
+      .stat-value { font-size: 1.5rem; }
+      .stat-label { font-size: .7rem; line-height: 1.15; }
+      .workspace { grid-template-columns: 1fr; gap: 14px; }
+      .board-panel { min-height: 0; }
+      .board-head { align-items: flex-start; flex-direction: column; gap: 12px; }
+      .filters { display: grid; grid-template-columns: 1fr 1fr auto; }
+    }
+    @media (max-width: 400px) {
+      .field-row { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .filters .search-button { grid-column: 1 / -1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<main>
-  <h1>🧣 Blanket Run</h1>
-  <div class="sub">Connect people who need winter essentials with people who can give them.</div>
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> COMMUNITY WINTER AID</div>
+        <h1>Pass a little<br>warmth along.</h1>
+        <p class="hero-copy">A local place to ask for winter essentials or offer what you can. The right help can be closer than you think.</p>
+      </div>
+      <div class="live-pill"><span class="live-dot" aria-hidden="true"></span> Community board</div>
+    </header>
 
-  <div class="card">
-    <form id="f">
-      <select name="kind" required>
-        <option value="request">I need</option>
-        <option value="offer">I can give</option>
-      </select>
-      <select name="itemType" required>
-        <option value="">Select item</option>
-        <option value="blanket">Blanket</option>
-        <option value="cloth">Clothes</option>
-        <option value="food">Food</option>
-      </select>
-      <input class="full" name="title" placeholder="Title (e.g. 20 blankets for shelter)" required>
-      <textarea class="full" name="description" rows="2" placeholder="Details"></textarea>
-      <input name="quantity" type="number" min="1" value="1" required>
-      <input name="location" placeholder="City / area" required>
-      <input class="full" name="contact" placeholder="Phone or email" required>
-      <button class="full" type="submit">Post</button>
-    </form>
-  </div>
+    <section class="stats" aria-label="Current results">
+      <div class="stat"><strong class="stat-value" id="total-count">—</strong><span class="stat-label">listings in view</span></div>
+      <div class="stat"><strong class="stat-value" id="request-count">—</strong><span class="stat-label">people asking</span></div>
+      <div class="stat"><strong class="stat-value" id="offer-count">—</strong><span class="stat-label">offers to share</span></div>
+    </section>
 
-  <div id="msg"></div>
-  <div class="row">
-    <!-- <input id="ft" placeholder="Filter by item type" value="blanket"> -->
-    <select id="ft" required>
-        <option value="">Select item</option>
-        <option value="blanket">Blanket</option>
-        <option value="cloth">Clothes</option>
-        <option value="food">Food</option>
-      </select>
-    <select id="fk">
-      <option value="">All</option>
-      <option value="request">Requests</option>
-      <option value="offer">Offers</option>
-    </select>
-    <button id="go" style="max-width:120px">Search</button>
-  </div>
-  <div id="list"></div>
-</main>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
-<script>
-  
-const API = "https://gxoddzrlxqcjawfwnwr6gs2evq0upnvl.lambda-url.ap-south-1.on.aws";
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const say = (t) => {
-    const el = $("#msg");
+    <div class="workspace">
+      <section class="panel" aria-labelledby="post-heading">
+        <div class="panel-head">
+          <p class="panel-kicker">Make a difference</p>
+          <h2 id="post-heading">Add a listing</h2>
+          <p class="panel-description">Every request and offer helps bring neighbors together.</p>
+        </div>
+        <form id="listing-form" class="form-body">
+          <div class="field-row">
+            <div class="field">
+              <label for="kind">I want to…</label>
+              <select id="kind" name="kind" required>
+                <option value="request">Ask for help</option>
+                <option value="offer">Offer something</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="itemType">Item</label>
+              <select id="itemType" name="itemType" required>
+                <option value="blanket">Blankets</option>
+                <option value="cloth">Clothes</option>
+                <option value="food">Food</option>
+                <option value="medicine">Medicine</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="title">Give it a clear title</label>
+            <input id="title" name="title" maxlength="160" placeholder="e.g. Warm blankets for a family" required>
+          </div>
+          <div class="field">
+            <label for="description">A few details <span class="form-note">(optional)</span></label>
+            <textarea id="description" name="description" maxlength="2000" placeholder="Add any useful context, sizes, or pickup details."></textarea>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="quantity">Quantity</label>
+              <input id="quantity" name="quantity" type="number" min="1" step="1" value="1" required>
+            </div>
+            <div class="field">
+              <label for="location">City or area</label>
+              <input id="location" name="location" maxlength="120" placeholder="e.g. Pune, Kothrud" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="contact">How can people reach you?</label>
+            <input id="contact" name="contact" maxlength="250" placeholder="Phone or email" required>
+          </div>
+          <button class="submit-button" id="submit-button" type="submit">Post listing <span aria-hidden="true">→</span></button>
+          <p class="form-note">Your contact details are visible to everyone viewing the board.</p>
+        </form>
+      </section>
 
-    if (!t) {
-        el.classList.add("hidden");
-        el.textContent = "";
-        return;
+      <section class="panel board-panel" aria-labelledby="board-heading">
+        <div class="board-head">
+          <div>
+            <p class="panel-kicker">Neighbors helping neighbors</p>
+            <h2 id="board-heading">The community board</h2>
+            <p class="panel-description" id="result-summary">Find an offer or a nearby request.</p>
+          </div>
+        </div>
+        <div class="filters" role="search" aria-label="Filter community listings">
+          <label class="sr-only" for="filter-item">Filter by item</label>
+          <select class="item-filter" id="filter-item">
+            <option value="blanket">Blankets</option>
+            <option value="cloth">Clothes</option>
+            <option value="food">Food</option>
+            <option value="medicine">Medicine</option>
+          </select>
+          <label class="sr-only" for="filter-kind">Filter by listing type</label>
+          <select class="kind-filter" id="filter-kind">
+            <option value="">All listings</option>
+            <option value="request">Requests</option>
+            <option value="offer">Offers</option>
+          </select>
+          <button class="search-button" id="search-button" type="button">Refresh</button>
+        </div>
+        <div id="list" class="list" aria-live="polite" aria-busy="true">
+          <div class="empty-state"><div class="empty-icon" aria-hidden="true">…</div><h3>Finding listings</h3><p>Just a moment while the board loads.</p></div>
+        </div>
+      </section>
+    </div>
+    <p class="footer-note">A little care goes a long way. Thank you for being here.</p>
+  </main>
+
+  <script>
+    const FALLBACK_API = "https://gxoddzrlxqcjawfwnwr6gs2evq0upnvl.lambda-url.ap-south-1.on.aws";
+    const API = location.protocol === "http:" || location.protocol === "https:"
+      ? location.origin
+      : FALLBACK_API;
+    const $ = selector => document.querySelector(selector);
+
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+
+    function showNotice(message, isError = false) {
+      const notice = $("#notice");
+      notice.textContent = message;
+      notice.classList.toggle("error", isError);
+      notice.hidden = !message;
     }
 
-    el.textContent = t;
-    el.classList.remove("hidden");
-};
-async function api(path, opts) {
-    const r = await fetch(API + path, {
-        headers: { "Content-Type": "application/json" },
-        ...opts
+    async function api(path, options = {}) {
+      const headers = { ...options.headers };
+      if (options.body) headers["Content-Type"] = "application/json";
+      const response = await fetch(API + path, { ...options, headers });
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        if (response.ok) throw new Error("The server returned an unreadable response. Please try again.");
+      }
+
+      if (!response.ok) {
+        const detail = data?.detail;
+        const message = typeof detail === "string"
+          ? detail
+          : Array.isArray(detail)
+            ? detail.map(error => error.msg).filter(Boolean).join(", ")
+            : `Request failed (${response.status}). Please try again.`;
+        throw new Error(message);
+      }
+      if (data === undefined) throw new Error("The server returned an unreadable response. Please try again.");
+      return data;
+    }
+
+    function readableItem(value) {
+      const labels = { blanket: "Blankets", cloth: "Clothes", clothes: "Clothes", food: "Food", medicine: "Medicine" };
+      return labels[value] || String(value || "Item").replace(/^\w/, first => first.toUpperCase());
+    }
+
+    function readableDate(value) {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime())
+        ? "Date unavailable"
+        : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    }
+
+    function updateStats(items) {
+      $("#total-count").textContent = items.length;
+      $("#request-count").textContent = items.filter(item => item.kind === "request").length;
+      $("#offer-count").textContent = items.filter(item => item.kind === "offer").length;
+      $("#result-summary").textContent = `${items.length} ${items.length === 1 ? "listing" : "listings"} · ${readableItem($("#filter-item").value)}`;
+    }
+
+    function emptyState(title, message) {
+      return `<div class="empty-state"><div class="empty-icon" aria-hidden="true">♡</div><h3>${esc(title)}</h3><p>${esc(message)}</p></div>`;
+    }
+
+    function renderListing(item) {
+      const kindLabel = item.kind === "request" ? "Needs help" : "Offering";
+      const kindClass = item.kind === "request" ? "request" : "offer";
+      const knownStatus = ["open", "matched", "fulfilled"].includes(item.status);
+      const status = knownStatus ? item.status : "unknown";
+      const nextStatus = status === "open" ? "matched" : status === "matched" ? "fulfilled" : null;
+      const nextLabel = nextStatus === "matched" ? "Mark as matched" : "Mark fulfilled";
+      return `
+        <article class="listing ${status === "fulfilled" ? "fulfilled" : ""}" id="listing-${esc(item.pk)}">
+          <div class="listing-top">
+            <div>
+              <span class="kind-badge ${kindClass}">${kindLabel}</span>
+              <h3>${esc(item.title)} <span aria-label="quantity">×${esc(item.quantity)}</span></h3>
+            </div>
+            <span class="status-badge ${status}">${esc(status)}</span>
+          </div>
+          <div class="listing-meta">
+            <span>${esc(readableItem(item.itemType))}</span>
+            <span>${esc(item.location)}</span>
+            <span>${esc(readableDate(item.createdAt))}</span>
+          </div>
+          ${item.description ? `<p class="listing-description">${esc(item.description)}</p>` : ""}
+          <p class="contact"><strong>Contact:</strong> ${esc(item.contact)}</p>
+          <div class="actions">
+            ${status !== "fulfilled" ? `<button class="action-button" type="button" data-match="${esc(item.pk)}">Find matches</button>` : ""}
+            ${nextStatus ? `<button class="action-button primary" type="button" data-status="${esc(item.pk)}" data-next="${nextStatus}" data-current="${status}">${nextLabel}</button>` : ""}
+          </div>
+          <div class="match-box"></div>
+        </article>`;
+    }
+
+    async function loadListings() {
+      const list = $("#list");
+      const search = $("#search-button");
+      list.setAttribute("aria-busy", "true");
+      search.disabled = true;
+      list.innerHTML = emptyState("Finding listings", "Just a moment while the board loads.");
+      try {
+        const itemType = encodeURIComponent($("#filter-item").value);
+        const kind = $("#filter-kind").value;
+        const query = `?itemType=${itemType}${kind ? `&kind=${encodeURIComponent(kind)}` : ""}`;
+        const items = await api(`/items${query}`);
+        if (!Array.isArray(items)) throw new Error("The server returned an unexpected listings response.");
+        updateStats(items);
+        list.innerHTML = items.length
+          ? items.map(renderListing).join("")
+          : emptyState("Nothing here just yet", "Be the first to post a request or offer for this item.");
+      } catch (error) {
+        list.innerHTML = emptyState("Couldn’t load the board", "Check your connection and try refreshing.");
+        showNotice(`Could not load listings: ${error.message}`, true);
+        $("#total-count").textContent = "—";
+        $("#request-count").textContent = "—";
+        $("#offer-count").textContent = "—";
+      } finally {
+        list.setAttribute("aria-busy", "false");
+        search.disabled = false;
+      }
+    }
+
+    $("#listing-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      const submit = $("#submit-button");
+      const data = Object.fromEntries(new FormData(form));
+      data.title = data.title.trim();
+      data.description = data.description.trim();
+      data.location = data.location.trim();
+      data.contact = data.contact.trim();
+      data.quantity = Number(data.quantity);
+      if (!Number.isSafeInteger(data.quantity) || data.quantity < 1) {
+        showNotice("Enter a whole-number quantity greater than zero.", true);
+        return;
+      }
+
+      submit.disabled = true;
+      submit.textContent = "Posting…";
+      try {
+        await api("/items", { method: "POST", body: JSON.stringify(data) });
+        form.reset();
+        $("#filter-item").value = data.itemType;
+        $("#kind").value = "request";
+        showNotice("Your listing is up. Thanks for helping your community.");
+        await loadListings();
+      } catch (error) {
+        showNotice(`Could not post your listing: ${error.message}`, true);
+      } finally {
+        submit.innerHTML = 'Post listing <span aria-hidden="true">→</span>';
+        renderAuthState();
+      }
     });
 
-    if (!r.ok) {
-        let message = "Something went wrong. Please try again.";
+    $("#search-button").addEventListener("click", () => {
+      showNotice("");
+      loadListings();
+    });
 
-        try {
-            const data = await r.json();
-
-            if (typeof data.detail === "string") {
-                message = data.detail;
-            } else if (Array.isArray(data.detail)) {
-                message = data.detail.map(e => e.msg).join(", ");
-            }
-        } catch {
-            message = `Request failed (${r.status})`;
+    $("#list").addEventListener("click", async event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      button.disabled = true;
+      try {
+        if (button.dataset.status) {
+          await api(`/items/${encodeURIComponent(button.dataset.status)}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              status: button.dataset.next,
+              expectedStatus: button.dataset.current
+            })
+          });
+          showNotice(button.dataset.next === "matched" ? "Listing marked as matched." : "Listing marked as fulfilled.");
+          await loadListings();
+        } else if (button.dataset.match) {
+          const matches = await api(`/matches/${encodeURIComponent(button.dataset.match)}`);
+          const box = button.closest(".listing").querySelector(".match-box");
+          box.innerHTML = matches.length
+            ? `<div class="matches"><p class="matches-title">Possible matches</p>${matches.map(match => `
+                <div class="match-entry">
+                  <strong>${esc(match.title)} ×${esc(match.quantity)}</strong>
+                  <span>${esc(match.location)} · ${esc(readableItem(match.itemType))} · Contact: ${esc(match.contact)}</span>
+                </div>`).join("")}</div>`
+            : `<div class="matches"><p class="matches-title">No open matches yet</p><span>Check back later—new listings may be added nearby.</span></div>`;
         }
-
-        throw new Error(message);
-    }
-
-    return r.json();
-}
-
-async function load() {
-  const t = encodeURIComponent($("#ft").value.trim() || "blanket");
-  const k = $("#fk").value ? "&kind=" + $("#fk").value : "";
-  try {
-    const items = (await api(`/items?itemType=${t}${k}`)).filter(i => 
-        {
-            if (i.status !== "fulfilled") return true;
-            
-            const fulfilledAt = new Date(i.fulfilledAt).getTime();
-            const now = Date.now();
-
-            return now - fulfilledAt < 24*60*60*1000;
-        });
-    $("#list").innerHTML = items.length ? items.map(render).join("") : '<div class="meta">Nothing yet.</div>';
-  } catch (e) { say("Load failed: " + e.message); }
-}
-
-function render(i) {
-  return `<div class="card st-${esc(i.status)}" id="c-${esc(i.pk)}">
-    <span class="badge ${esc(i.kind)}">${i.kind === "request" ? "NEEDS" : "OFFERS"}</span>
-    <b> ${esc(i.title)}</b> &times;${esc(i.quantity)}
-    <div class="meta">${esc(i.itemType)} · ${esc(i.location)} · ${esc(i.status)} · ${esc(new Date(i.createdAt).toLocaleString())}</div>
-    <div>${esc(i.description)}</div>
-    <div class="meta">Contact: ${esc(i.contact)}</div>
-    <div class="actions">
-      <button class="sec" data-m="${esc(i.pk)}">Find matches</button>
-      <button class="sec"
-    data-s="${esc(i.pk)}"
-    data-v="matched"
-    data-current="${esc(i.status)}"
-    ${i.status === "fulfilled" ? "disabled" : ""}>
-    ${i.status === "fulfilled" ? "fullfilled" : "Mark Matched"}>
-</button>
-
-<button class="sec"
-    data-s="${esc(i.pk)}"
-    data-v="fulfilled"
-    data-current="${esc(i.status)}"
-    ${i.status === "fulfilled" ? "disabled" : ""}>
-    ${i.status === "fulfilled" ? "Fulfilled" : "Mark fulfilled"}>
-    </button>
-</div>
-    <div class="mbox"></div>
-  </div>`;
-}
-
-$("#f").addEventListener("submit", async e => {
-  e.preventDefault();
-  const d = Object.fromEntries(new FormData(e.target));
-  d.quantity = parseInt(d.quantity, 10);
-  try {
-    await api("/items", { method: "POST", body: JSON.stringify(d) });
-    say("Posted."); e.target.reset(); e.target.itemType.value = d.itemType;
-    $("#ft").value = d.itemType; load();
-  } catch (err) { say("Post failed: " + err.message); }
-});
-
-$("#go").addEventListener("click", load);
-
-$("#list").addEventListener("click", async e => {
-    const b = e.target.closest("button");
-    if (!b) return;
-
-    try {
-        if (b.dataset.s) {
-            await api("/items/" + encodeURIComponent(b.dataset.s), {
-                method: "PATCH",
-                body: JSON.stringify({
-                    status: b.dataset.v,
-                    expectedStatus: b.dataset.current
-                })
-            });
-
-            load();
-
-        } else if (b.dataset.m) {
-            const ms = await api("/matches/" + encodeURIComponent(b.dataset.m));
-            const box = b.closest(".card").querySelector(".mbox");
-
-            box.innerHTML = ms.length
-                ? '<div class="matches"><b>Matches</b>' +
-                  ms.map(m => `<div class="meta">${esc(m.title)} ×${esc(m.quantity)} · ${esc(m.location)} · ${esc(m.contact)}</div>`).join("") +
-                  "</div>"
-                : '<div class="meta">No matches yet.</div>';
-        }
-
-    } catch (err) {
-        if (err.message.includes("already been updated")) {
-            say("This item was updated by someone else. Refreshing the list...");
-            await load();
+      } catch (error) {
+        if (error.message.includes("already been updated")) {
+          showNotice("This listing changed while you were viewing it. The board has been refreshed.", true);
+          await loadListings();
         } else {
-            say(err.message);
+          showNotice(`That action could not be completed: ${error.message}`, true);
+          button.disabled = false;
         }
-    }
-});
+      }
+    });
 
-load();
-</script>
+    loadListings();
+  </script>
 </body>
 </html>

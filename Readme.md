@@ -67,7 +67,7 @@ Why DynamoDB: the access patterns are "all items of one type, newest first" and 
 | POST | `/items` | Create a request or offer |
 | GET | `/items?itemType=blanket&kind=request&status=open` | List items, newest first |
 | GET | `/matches/{pk}` | Open items of the opposite kind and same type, same location first |
-| PATCH | `/items/{pk}` | Change status (`{"status": "matched"}`) |
+| PATCH | `/items/{pk}` | Advance `open` → `matched` or `matched` → `fulfilled` (for example, `{"status": "matched", "expectedStatus": "open"}`) |
 
 ## Concurrency: two people claiming the same item
 
